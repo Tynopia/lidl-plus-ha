@@ -41,7 +41,7 @@ Changes you make in Home Assistant are sent at once. If Lidl refuses requests, t
 
 Requires Home Assistant 2026.12 or later.
 
-1. In the Marketplace, add `https://github.com/Tynopia/lidl-plus-ha` as a custom repository of the type *Integration* and download it.
+1. Select the button at the top of this page. Or go to **Settings → Marketplace**, select **Add from link** and enter `https://github.com/Tynopia/lidl-plus-ha`. Then install *Lidl Plus*. As long as the integration is not in the catalog, the Marketplace asks you to connect GitHub first.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration → Lidl Plus**.
 
