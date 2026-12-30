@@ -1,0 +1,65 @@
+get_receipts:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: lidl_plus
+    start_date:
+      selector:
+        date:
+    end_date:
+      selector:
+        date:
+
+get_receipt:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: lidl_plus
+    receipt_id:
+      required: true
+      selector:
+        text:
+
+get_offers:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: lidl_plus
+
+search_products:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: lidl_plus
+    query:
+      required: true
+      selector:
+        text:
+
+add_product:
+  target:
+    entity:
+      integration: lidl_plus
+      domain: todo
+      supported_features:
+        - todo.TodoListEntityFeature.CREATE_TODO_ITEM
+  fields:
+    product_id:
+      required: true
+      selector:
+        text:
+    quantity:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box

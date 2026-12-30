@@ -1,0 +1,15 @@
+{
+  "domain": "lidl_plus",
+  "name": "Lidl Plus",
+  "categories": ["productivity_information.shopping_groceries"],
+  "codeowners": ["@Tynopia"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/Tynopia/lidl-plus-ha",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Tynopia/lidl-plus-ha/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

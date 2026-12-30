@@ -1,0 +1,260 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet",
+      "reauth_successful": "Erneut angemeldet",
+      "unique_id_mismatch": "Du hast dich mit einem anderen Konto angemeldet. Verwende das bereits eingerichtete Konto."
+    },
+    "error": {
+      "cannot_connect": "Lidl ist nicht erreichbar. Melde dich über den neuen Link erneut an.",
+      "invalid_auth": "Lidl hat den Code abgelehnt. Er gilt nur einmal und nur kurz. Melde dich über den neuen Link erneut an.",
+      "invalid_callback": "Das ist nicht die Adresse dieser Anmeldung. Sie muss mit com.lidlplus.app beginnen und code und state enthalten.",
+      "unknown": "Lidl hat unerwartet geantwortet. Details stehen im Protokoll."
+    },
+    "step": {
+      "user": {
+        "title": "Lidl Plus",
+        "description": "Wähle das Land, zu dem dein Lidl-Plus-Konto gehört.",
+        "data": {
+          "country": "Land"
+        },
+        "data_description": {
+          "country": "Das Land, das in der Lidl-Plus-App eingestellt ist."
+        }
+      },
+      "login": {
+        "title": "Bei Lidl anmelden",
+        "description": "Verwende einen Browser am Computer. Home Assistant sieht dein Passwort nie.\n\n1. Öffne einen neuen Tab, drücke F12 und wähle **Netzwerk**. Schalte **Protokoll beibehalten** ein (Firefox: **Logs nicht leeren**).\n2. Öffne in diesem Tab die [Lidl-Anmeldung]({login_url}) und melde dich an.\n3. Danach scheint nichts zu passieren, weil Lidl die Handy-App öffnen will. Filtere die Netzwerkliste nach `callback` oder suche in der **Konsole** nach der Adresse, die mit `{callback}` beginnt.\n4. Kopiere die ganze Adresse und füge sie gleich hier ein.",
+        "data": {
+          "callback_url": "Rückgabe-Adresse"
+        },
+        "data_description": {
+          "callback_url": "Die vollständige Adresse mit code und state."
+        }
+      }
+    }
+  },
+  "options": {
+    "abort": {
+      "cannot_connect": "Die Filialliste konnte nicht geladen werden. Versuche es später erneut."
+    },
+    "step": {
+      "init": {
+        "title": "Lidl-Plus-Optionen",
+        "data": {
+          "store": "Filiale",
+          "shopping_list_interval": "Abstand für Einkaufslisten"
+        },
+        "data_description": {
+          "store": "Gilt für Angebote, Coupons und Prämien. Leer lassen, um die Filiale des letzten Kassenbons zu verwenden.",
+          "shopping_list_interval": "Wie oft Änderungen aus der App geholt werden. Änderungen in Home Assistant werden sofort gesendet."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "activate_all_coupons": {
+        "name": "Alle Coupons aktivieren"
+      }
+    },
+    "sensor": {
+      "account_name": {
+        "name": "Kontoname"
+      },
+      "active_coupons": {
+        "name": "Aktive Coupons",
+        "unit_of_measurement": "Coupons"
+      },
+      "available_coupons": {
+        "name": "Verfügbare Coupons",
+        "unit_of_measurement": "Coupons"
+      },
+      "card_number": {
+        "name": "Kartennummer"
+      },
+      "expiring_points": {
+        "name": "Verfallende Punkte",
+        "unit_of_measurement": "Punkte"
+      },
+      "last_purchase": {
+        "name": "Letzter Einkauf"
+      },
+      "last_receipt": {
+        "name": "Letzter Kassenbon",
+        "state_attributes": {
+          "articles": {
+            "name": "Artikel"
+          },
+          "coupons_used": {
+            "name": "Eingelöste Coupons"
+          },
+          "items": {
+            "name": "Positionen"
+          },
+          "points": {
+            "name": "Punkte"
+          },
+          "receipt_id": {
+            "name": "Bon-ID"
+          },
+          "store": {
+            "name": "Filiale"
+          }
+        }
+      },
+      "last_receipt_saved": {
+        "name": "Ersparnis letzter Kassenbon"
+      },
+      "offers": {
+        "name": "Aktuelle Angebote",
+        "unit_of_measurement": "Angebote"
+      },
+      "points": {
+        "name": "Punkte",
+        "unit_of_measurement": "Punkte"
+      },
+      "points_expiration": {
+        "name": "Punkteverfall"
+      },
+      "purchases_this_month": {
+        "name": "Einkäufe diesen Monat",
+        "unit_of_measurement": "Einkäufe"
+      },
+      "redeemable_rewards": {
+        "name": "Einlösbare Prämien",
+        "unit_of_measurement": "Prämien",
+        "state_attributes": {
+          "rewards": {
+            "name": "Prämien"
+          }
+        }
+      },
+      "spending_this_month": {
+        "name": "Ausgaben diesen Monat"
+      },
+      "spending_this_year": {
+        "name": "Ausgaben dieses Jahr"
+      },
+      "spending_today": {
+        "name": "Ausgaben heute"
+      },
+      "upcoming_points": {
+        "name": "Vorgemerkte Punkte",
+        "unit_of_measurement": "Punkte"
+      }
+    },
+    "todo": {
+      "coupons": {
+        "name": "Coupons"
+      },
+      "shopping_list": {
+        "name": "Einkaufsliste"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Die Anmeldung bei Lidl ist abgelaufen"
+    },
+    "blocked": {
+      "message": "Lidl lehnt gerade Anfragen ab, der nächste Versuch ist in einer Stunde"
+    },
+    "cannot_connect": {
+      "message": "Lidl ist nicht erreichbar"
+    },
+    "coupon_read_only": {
+      "message": "Coupons können nur aktiviert oder deaktiviert werden"
+    },
+    "end_before_start": {
+      "message": "Das Enddatum liegt vor dem Startdatum"
+    },
+    "no_store": {
+      "message": "Es ist noch keine Filiale bekannt. Wähle eine in den Optionen der Integration"
+    },
+    "receipt_failed": {
+      "message": "Der Kassenbon konnte nicht geladen werden"
+    },
+    "unexpected_answer": {
+      "message": "Lidl hat unerwartet geantwortet"
+    },
+    "unknown_product": {
+      "message": "Lidl kennt dieses Produkt in deiner Filiale nicht"
+    },
+    "unknown_receipt": {
+      "message": "Diesen Kassenbon gibt es nicht"
+    }
+  },
+  "services": {
+    "add_product": {
+      "name": "Produkt hinzufügen",
+      "description": "Setzt ein Produkt aus dem Lidl-Katalog auf eine Einkaufsliste. Steht es schon darauf, wird die Menge erhöht.",
+      "fields": {
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Die ID aus „Produkte suchen“."
+        },
+        "quantity": {
+          "name": "Menge",
+          "description": "Wie viele hinzugefügt werden."
+        }
+      }
+    },
+    "get_offers": {
+      "name": "Angebote abrufen",
+      "description": "Gibt die Wochenangebote deiner Filiale zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Das Lidl-Plus-Konto, das verwendet werden soll."
+        }
+      }
+    },
+    "get_receipt": {
+      "name": "Kassenbon abrufen",
+      "description": "Gibt den Inhalt eines digitalen Kassenbons zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Das Lidl-Plus-Konto, das verwendet werden soll."
+        },
+        "receipt_id": {
+          "name": "Bon-ID",
+          "description": "Die ID aus „Kassenbons abrufen“."
+        }
+      }
+    },
+    "get_receipts": {
+      "name": "Kassenbons abrufen",
+      "description": "Gibt die digitalen Kassenbons eines Zeitraums zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Das Lidl-Plus-Konto, das verwendet werden soll."
+        },
+        "start_date": {
+          "name": "Startdatum",
+          "description": "Der erste Tag."
+        },
+        "end_date": {
+          "name": "Enddatum",
+          "description": "Der letzte Tag."
+        }
+      }
+    },
+    "search_products": {
+      "name": "Produkte suchen",
+      "description": "Gibt die Produkte deiner Filiale zurück, die zu einem Text passen, mit Preisen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Das Lidl-Plus-Konto, das verwendet werden soll."
+        },
+        "query": {
+          "name": "Suchtext",
+          "description": "Zum Beispiel „Milch“, in der Sprache der App."
+        }
+      }
+    }
+  }
+}

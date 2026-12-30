@@ -1,0 +1,33 @@
+{
+  "entity": {
+    "button": { "activate_all_coupons": { "default": "mdi:ticket-confirmation" } },
+    "sensor": {
+      "account_name": { "default": "mdi:account" },
+      "active_coupons": { "default": "mdi:ticket-confirmation" },
+      "available_coupons": { "default": "mdi:ticket-percent-outline" },
+      "card_number": { "default": "mdi:card-account-details-outline" },
+      "expiring_points": { "default": "mdi:timer-sand" },
+      "last_receipt": { "default": "mdi:receipt-text-outline" },
+      "last_receipt_saved": { "default": "mdi:piggy-bank-outline" },
+      "offers": { "default": "mdi:tag-multiple-outline" },
+      "points": { "default": "mdi:star-circle-outline" },
+      "purchases_this_month": { "default": "mdi:cart-check" },
+      "redeemable_rewards": { "default": "mdi:gift-outline" },
+      "spending_this_month": { "default": "mdi:calendar-month" },
+      "spending_this_year": { "default": "mdi:calendar" },
+      "spending_today": { "default": "mdi:calendar-today" },
+      "upcoming_points": { "default": "mdi:star-plus-outline" }
+    },
+    "todo": {
+      "coupons": { "default": "mdi:ticket-percent" },
+      "shopping_list": { "default": "mdi:cart" }
+    }
+  },
+  "services": {
+    "add_product": { "service": "mdi:cart-plus" },
+    "get_offers": { "service": "mdi:tag-multiple" },
+    "get_receipt": { "service": "mdi:receipt-text" },
+    "get_receipts": { "service": "mdi:receipt-text-clock" },
+    "search_products": { "service": "mdi:magnify" }
+  }
+}

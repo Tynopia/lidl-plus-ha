@@ -1,0 +1,5 @@
+homeassistant==2026.12.4
+mypy
+pytest-cov
+pytest-homeassistant==2026.12.4
+ruff
