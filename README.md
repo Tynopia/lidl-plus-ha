@@ -9,7 +9,7 @@
 
 ## What you get
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Points** | Balance, expiring points and their date, redeemable rewards |
 | **Spending** | Today, this month and this year, from your digital receipts |
