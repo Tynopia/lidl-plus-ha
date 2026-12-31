@@ -74,6 +74,10 @@ async def test_requests_like_the_app(
     assert headers["Segment-Ids"] == "s1,s2"
     assert headers["Store-Id"] == "DE0001"
     assert headers["Accept-Language"] == "DE"
+    assert headers["Zone"] == "DE1"
+    details = lidl.of("GET", "/v5/DE/details")[0][3]
+    assert details["storesIds"] == "DE0001"
+    assert "Authorization" not in details
     headers = lidl.of("GET", "/v4/lists")[0][3]
     assert headers["Target-Audience"] == "43"
     assert headers["Store-Id"] == "DE0001"
@@ -512,6 +516,18 @@ async def test_chosen_store(
     hass.config_entries.async_update_entry(entry, options={"store": "DE0002"})
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert lidl.of("GET", "/v4/promotionslist")[0][3]["Store-Id"] == "DE0002"
+
+
+async def test_store_without_zone(
+    hass: HomeAssistant, lidl: FakeLidl, entry: MockConfigEntry
+) -> None:
+    """The coupons also come when Lidl does not name the zone of the store."""
+    lidl.failures = {"/v5/DE/details": 500}
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    headers = lidl.of("GET", "/v4/promotionslist")[0][3]
+    assert headers["Store-Id"] == "DE0001"
+    assert "Zone" not in headers
+    assert entry.runtime_data.promotions.data.coupons
 
 
 async def test_lists_come_and_go(

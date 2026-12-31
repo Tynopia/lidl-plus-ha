@@ -49,7 +49,7 @@ PRODUCTS_URL = "https://productshowcase.lidlplus.com/products/v3"
 PROFILE_URL = "https://profile.lidlplus.com/api/v1"
 SEGMENTS_URL = "https://segments.lidlplus.com/api/v1/usersegments"
 SHOPPING_LIST_URL = "https://shopping-list.lidlplus.com/api"
-STORES_URL = "https://stores.lidlplus.com/api/v4"
+STORES_URL = "https://stores.lidlplus.com/api"
 TICKETS_URL = "https://tickets.lidlplus.com/api/v3"
 
 # Fixed identifiers of the public app, not personal secrets.
@@ -193,6 +193,7 @@ class LidlPlusClient:
         self.refresh_token = refresh_token
         self.account_id: str | None = None
         self.store_code: str | None = None
+        self._zones: dict[str, str | None] = {}
 
     # --- Requests -----------------------------------------------------------------
 
@@ -434,8 +435,13 @@ class LidlPlusClient:
         headers = {**await self._async_segment_headers(), "Country": self._country}
         if store:
             headers["Store-Id"] = store
+            if zone := await self._async_get_zone(store):
+                headers["Zone"] = zone
         answer = await self._call(
             "GET", f"{COUPONS_URL}/v4/promotionslist", headers=headers
+        )
+        LOGGER.debug(
+            "Coupons: %s", {s["name"]: len(s["promotions"]) for s in answer["sections"]}
         )
         now = datetime.now(UTC)
         coupons = {
@@ -445,6 +451,25 @@ class LidlPlusClient:
             for coupon in (Coupon.from_api(data, section["name"], now),)
         }
         return list(coupons.values())
+
+    async def _async_get_zone(self, store: str) -> str | None:
+        """Return the zone of a store. Public, so sent without the sign-in."""
+        if store not in self._zones:
+            try:
+                answer = await self._request(
+                    "GET",
+                    f"{STORES_URL}/v5/{self._country}/details",
+                    {"Accept-Language": self._language, "storesIds": store},
+                )
+            except LidlPlusBlockedError:
+                raise
+            except LidlPlusResponseError:
+                return None  # the coupons also come without it
+            details = answer[0] if isinstance(answer, list) and answer else None
+            self._zones[store] = (
+                details.get("zone") if isinstance(details, dict) else None
+            )
+        return self._zones[store]
 
     async def async_set_coupon(self, coupon_id: str, active: bool) -> None:
         """Activate or deactivate a coupon."""
@@ -469,7 +494,9 @@ class LidlPlusClient:
     async def async_get_stores(self) -> list[Store]:
         """Return all stores of the country. Public, so sent without the sign-in."""
         answer = await self._request(
-            "GET", f"{STORES_URL}/{self._country}", {"Accept-Language": self._language}
+            "GET",
+            f"{STORES_URL}/v4/{self._country}",
+            {"Accept-Language": self._language},
         )
         return [Store.from_api(item) for item in _as_list(answer)]
 

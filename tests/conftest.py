@@ -289,7 +289,10 @@ class FakeLidl:
                         }
                     ],
                 }
+            case "stores.lidlplus.com" if path == "/api/v5/DE/details":
+                return 200, [{"storeKey": "DE0001", "zone": "DE1"}]
             case "stores.lidlplus.com":
+                assert path == "/api/v4/DE"
                 return 200, [{"storeKey": "DE0001", "locality": "Teststadt"}]
             case "shopping-list.lidlplus.com" if path.endswith("/search"):
                 assert path == "/api/v5/DE/store/DE0001/search"

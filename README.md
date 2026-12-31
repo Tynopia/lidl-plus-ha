@@ -63,7 +63,7 @@ Go to **Settings → Devices & services → Lidl Plus** and open the options of 
 
 | Option | Meaning |
 |---|---|
-| **Store** | Used for offers, coupons and rewards. Leave it empty to use the store of your last receipt |
+| **Store** | Used for offers, coupons and rewards. Leave it empty to use the store of your last receipt. Choose one if you have no digital receipt yet: Lidl shows many coupons only for your store |
 | **Shopping list interval** | How often changes from the app are fetched, from 1 to 60 minutes. The default is 5 |
 
 ### Removal
