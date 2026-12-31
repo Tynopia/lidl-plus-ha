@@ -354,6 +354,18 @@ async def test_coupons(
     assert "/v2/promotions/c2/" in lidl.of("DELETE", "/activation")[0][1]
 
 
+@pytest.mark.parametrize("kind", ["Assignable", "AssignablePromotion", "Personalized"])
+async def test_personal_coupons(
+    hass: HomeAssistant, lidl: FakeLidl, entry: MockConfigEntry, kind: str
+) -> None:
+    """Coupons that Lidl assigned to the user can be activated like in the app."""
+    lidl.sections[0]["promotions"][0]["type"] = kind
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coupons = {c.id: c for c in entry.runtime_data.promotions.data.coupons}
+    assert coupons["c1"].can_activate
+    assert not coupons["c3"].can_activate
+
+
 async def test_actions(
     hass: HomeAssistant, lidl: FakeLidl, loaded: MockConfigEntry
 ) -> None:

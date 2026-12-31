@@ -281,7 +281,6 @@ def _needs_no_choice(data: dict[str, Any]) -> bool:
         or (data.get("availability") or {}).get("apologizeStatus")
         or (data.get("levels") or {}).get("isLocked")
         or data.get("groups")  # the user has to choose articles
-        or data.get("type") in ("Assignable", "AssignablePromotion")
     )
 
 

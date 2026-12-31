@@ -450,6 +450,11 @@ class LidlPlusClient:
             for data in section["promotions"]
             for coupon in (Coupon.from_api(data, section["name"], now),)
         }
+        LOGGER.debug(
+            "Coupons to activate: %s, active: %s",
+            sum(coupon.can_activate for coupon in coupons.values()),
+            sum(coupon.active for coupon in coupons.values()),
+        )
         return list(coupons.values())
 
     async def _async_get_zone(self, store: str) -> str | None:
