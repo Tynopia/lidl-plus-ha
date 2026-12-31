@@ -23,6 +23,7 @@ import uuid
 
 import aiohttp
 
+from .const import LOGGER
 from .models import (
     Coupon,
     Marketplace,
@@ -191,6 +192,7 @@ class LidlPlusClient:
         self._segments: str | None = None
         self.refresh_token = refresh_token
         self.account_id: str | None = None
+        self.store_code: str | None = None
 
     # --- Requests -----------------------------------------------------------------
 
@@ -224,6 +226,8 @@ class LidlPlusClient:
             raise LidlPlusConnectionError(f"{host}: {type(err).__name__}") from err
 
         # Messages name only the host: a path can contain personal identifiers.
+        if not 200 <= status < 300:
+            LOGGER.debug("%s %s: status %s, %.500s", method, host, status, body)
         if status in (403, 429):
             raise LidlPlusBlockedError(f"{host} refused the request ({status})", status)
         if not 200 <= status < 300:
@@ -472,12 +476,15 @@ class LidlPlusClient:
     # --- Shopping lists -----------------------------------------------------------
 
     def _shopping_list_headers(self) -> dict[str, str]:
-        return {
+        headers = {
             "Country": self._country,
             "DeviceId": self._device_id,
             # The app draws this number (1 to 100) once per installation.
             "Target-Audience": str(uuid.UUID(self._device_id).int % 100 + 1),
         }
+        if self.store_code:
+            headers["Store-Id"] = self.store_code
+        return headers
 
     async def async_get_shopping_lists(self) -> list[ShoppingList]:
         """Return all shopping lists with their items."""
@@ -509,7 +516,10 @@ class LidlPlusClient:
         answer = await self._call(
             "PATCH",
             f"{SHOPPING_LIST_URL}/v5/lists/{quote(list_id, safe='')}",
-            headers=self._shopping_list_headers(),
+            headers={
+                **self._shopping_list_headers(),
+                "Content-Type": "application/json; charset=UTF-8",
+            },
             json={
                 # The app leaves out empty fields instead of sending null.
                 "items": [

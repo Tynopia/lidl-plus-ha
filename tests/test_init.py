@@ -76,6 +76,10 @@ async def test_requests_like_the_app(
     assert headers["Accept-Language"] == "DE"
     headers = lidl.of("GET", "/v4/lists")[0][3]
     assert headers["Target-Audience"] == "43"
+    assert headers["Store-Id"] == "DE0001"
+    headers = lidl.of("PATCH", "/v5/lists/")[0][3]
+    assert headers["Store-Id"] == "DE0001"
+    assert headers["Content-Type"] == "application/json; charset=UTF-8"
     # Two empty years end the history: 2026, 2025, then nothing in 2024 and 2023.
     assert len(lidl.of("GET", "yearOffset")) == 4
     assert loaded.data["refresh_token"] == lidl.refresh_token != "refresh-1"
@@ -307,6 +311,7 @@ async def test_search_without_store(
             return_response=True,
         )
     assert error.value.translation_key == "no_store"
+    assert "Store-Id" not in lidl.of("GET", "/v4/lists")[0][3]
 
 
 async def test_move_item(

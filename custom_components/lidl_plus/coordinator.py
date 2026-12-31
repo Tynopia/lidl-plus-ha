@@ -223,6 +223,7 @@ class PurchasesCoordinator(LidlPlusCoordinator[PurchasesData]):
             self._detail = await self._async_part(
                 "the last receipt", self.client.async_get_receipt(receipts[-1].id)
             )
+        self.client.store_code = self.store_code
         async_import_spending(self.hass, self.config_entry, receipts, self.currency)
         return PurchasesData(
             points=await self._async_part("points", self.client.async_get_points()),
