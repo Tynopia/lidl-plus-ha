@@ -39,7 +39,6 @@ from .api import (
 from .const import (
     CONF_CALLBACK_URL,
     CONF_DEVICE_ID,
-    CONF_REFRESH_TOKEN,
     CONF_SHOPPING_LIST_INTERVAL,
     CONF_STORE,
     COUNTRIES,
@@ -198,7 +197,7 @@ class LidlPlusConfigFlow(ConfigFlow, domain=DOMAIN):
         if reauth:
             self._abort_if_unique_id_mismatch()
             return self.async_update_reload_and_abort(
-                reauth, data_updates={CONF_REFRESH_TOKEN: client.refresh_token}
+                reauth, data_updates=client.tokens
             )
         self._abort_if_unique_id_configured()
         return self.async_create_entry(
@@ -207,7 +206,7 @@ class LidlPlusConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_COUNTRY: self._country,
                 CONF_LANGUAGE: self._language,
                 CONF_DEVICE_ID: device_id,
-                CONF_REFRESH_TOKEN: client.refresh_token,
+                **client.tokens,
             },
         )
 

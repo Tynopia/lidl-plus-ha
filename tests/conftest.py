@@ -83,6 +83,7 @@ class FakeLidl:
         self.odd_answers: dict[str, Any] = {}
         self.rejected_once: set[str] = set()
         self.refresh_token = "refresh-1"
+        self.token_error: tuple[int, Any] | None = None
         self.code = "one-time-code"
         self.subject = ACCOUNT
         self.receipts = {
@@ -178,6 +179,8 @@ class FakeLidl:
         return [c for c in self.calls if c[0] == method and part in c[1]]
 
     def _token(self, data: dict[str, str]) -> tuple[int, Any]:
+        if self.token_error:
+            return self.token_error
         if data["grant_type"] == "authorization_code":
             if data["code"] != self.code:
                 return 400, {"error": "invalid_grant"}

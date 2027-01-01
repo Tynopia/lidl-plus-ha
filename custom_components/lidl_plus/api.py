@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 import hashlib
 import json
@@ -23,7 +23,12 @@ import uuid
 
 import aiohttp
 
-from .const import LOGGER
+from .const import (
+    CONF_ACCESS_TOKEN,
+    CONF_ACCESS_TOKEN_EXPIRES,
+    CONF_REFRESH_TOKEN,
+    LOGGER,
+)
 from .models import (
     Coupon,
     Marketplace,
@@ -102,10 +107,23 @@ class LidlPlusConnectionError(LidlPlusError):
 class LidlPlusResponseError(LidlPlusError):
     """Lidl gave an unexpected answer."""
 
-    def __init__(self, message: str, status: int | None = None) -> None:
+    def __init__(self, message: str, status: int | None = None, body: str = "") -> None:
         """Initialize the error."""
         super().__init__(message)
         self.status = status
+        self.body = body
+
+    @property
+    def sign_in_ended(self) -> bool:
+        """Return if the token server no longer knows the sign-in.
+
+        Like in the app, every other error is a problem that can go away.
+        """
+        try:
+            answer = json.loads(self.body)
+        except ValueError:
+            return False
+        return isinstance(answer, dict) and answer.get("error") == "invalid_grant"
 
 
 class LidlPlusBlockedError(LidlPlusResponseError):
@@ -177,20 +195,21 @@ class LidlPlusClient:
         country: str,
         language: str,
         device_id: str,
-        refresh_token: str | None = None,
-        on_refresh_token: Callable[[str], None] | None = None,
+        tokens: Mapping[str, Any] | None = None,
+        on_new_tokens: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         """Initialize the client."""
         self._session = session
         self._country = country
         self._language = language.upper()
         self._device_id = device_id
-        self._on_refresh_token = on_refresh_token
-        self._access_token: str | None = None
-        self._access_token_expires = 0.0
+        self._on_new_tokens = on_new_tokens
+        tokens = tokens or {}
+        self._access_token: str | None = tokens.get(CONF_ACCESS_TOKEN)
+        self._access_token_expires: float = tokens.get(CONF_ACCESS_TOKEN_EXPIRES, 0)
         self._token_lock = asyncio.Lock()
         self._segments: str | None = None
-        self.refresh_token = refresh_token
+        self.refresh_token: str | None = tokens.get(CONF_REFRESH_TOKEN)
         self.account_id: str | None = None
         self.store_code: str | None = None
         self._zones: dict[str, str | None] = {}
@@ -232,7 +251,9 @@ class LidlPlusClient:
         if status in (403, 429):
             raise LidlPlusBlockedError(f"{host} refused the request ({status})", status)
         if not 200 <= status < 300:
-            raise LidlPlusResponseError(f"{host} answered with status {status}", status)
+            raise LidlPlusResponseError(
+                f"{host} answered with status {status}", status, body
+            )
         if not body.strip():
             return None
         if body.strip().isdecimal():
@@ -250,7 +271,11 @@ class LidlPlusClient:
         headers: dict[str, str] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Make an authenticated request; renew a rejected access token once."""
+        """Make an authenticated request; renew a rejected access token once.
+
+        Only the token server decides whether the user has to sign in again. A service
+        that rejects even a new token has a problem of its own.
+        """
         for attempt in range(2):
             token = await self._async_access_token()
             try:
@@ -268,12 +293,10 @@ class LidlPlusClient:
                     **kwargs,
                 )
             except LidlPlusResponseError as err:
-                if err.status != 401:
+                if err.status != 401 or attempt:
                     raise
                 if self._access_token == token:
                     self._access_token = None
-                if attempt:
-                    raise LidlPlusAuthError(str(err)) from err
         raise AssertionError("unreachable")
 
     async def _async_token_request(self, data: dict[str, str]) -> str:
@@ -291,7 +314,7 @@ class LidlPlusClient:
             raise LidlPlusResponseError("The token answer has an unknown format")
         self._access_token = answer["access_token"]
         self._access_token_expires = (
-            time.monotonic() + int(answer.get("expires_in") or 600) - 60
+            time.time() + int(answer.get("expires_in") or 600) - 60
         )
         self._segments = None
         self.account_id = (
@@ -300,15 +323,27 @@ class LidlPlusClient:
             or self.account_id
         )
         # The old refresh token is invalid from now on, so save the new one at once.
-        if new := answer.get("refresh_token"):
-            self.refresh_token = new
-            if self._on_refresh_token:
-                self._on_refresh_token(new)
+        self.refresh_token = answer.get("refresh_token") or self.refresh_token
+        if self._on_new_tokens:
+            self._on_new_tokens(self.tokens)
         return str(answer["access_token"])
+
+    @property
+    def tokens(self) -> dict[str, Any]:
+        """Return the tokens to save.
+
+        The app also keeps the access token and uses it until it expires, instead of
+        asking for a new one right after the sign-in and at every start.
+        """
+        return {
+            CONF_REFRESH_TOKEN: self.refresh_token,
+            CONF_ACCESS_TOKEN: self._access_token,
+            CONF_ACCESS_TOKEN_EXPIRES: self._access_token_expires,
+        }
 
     async def _async_access_token(self) -> str:
         async with self._token_lock:
-            if self._access_token and time.monotonic() < self._access_token_expires:
+            if self._access_token and time.time() < self._access_token_expires:
                 return self._access_token
             if not self.refresh_token:
                 raise LidlPlusAuthError("Not signed in")
@@ -316,10 +351,13 @@ class LidlPlusClient:
                 return await self._async_token_request(
                     {"grant_type": "refresh_token", "refresh_token": self.refresh_token}
                 )
-            except LidlPlusResponseError as err:
-                if err.status in (400, 401):
-                    raise LidlPlusAuthError("The sign-in has expired") from err
+            except LidlPlusBlockedError:
                 raise
+            except LidlPlusResponseError as err:
+                if err.sign_in_ended:
+                    raise LidlPlusAuthError("The sign-in has expired") from err
+                # Nothing works without a token, so this is not about one part only.
+                raise LidlPlusConnectionError(str(err)) from err
 
     async def async_login(self, attempt: LoginAttempt, code: str) -> None:
         """Trade the one-time code for tokens."""

@@ -9,6 +9,8 @@ LOGGER = logging.getLogger(__package__)
 
 CONF_CALLBACK_URL: Final = "callback_url"
 CONF_DEVICE_ID: Final = "device_id"
+CONF_ACCESS_TOKEN: Final = "access_token"
+CONF_ACCESS_TOKEN_EXPIRES: Final = "access_token_expires"
 CONF_REFRESH_TOKEN: Final = "refresh_token"
 CONF_SHOPPING_LIST_INTERVAL: Final = "shopping_list_interval"
 CONF_STORE: Final = "store"

@@ -5,7 +5,7 @@ import hashlib
 from typing import Any
 
 import aiohttp
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 import pytest
@@ -75,7 +75,17 @@ async def test_sign_in(hass: HomeAssistant, lidl: FakeLidl) -> None:
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].unique_id == ACCOUNT
-    assert set(result["data"]) == {"country", "language", "device_id", "refresh_token"}
+    assert set(result["data"]) == {
+        "country",
+        "language",
+        "device_id",
+        "refresh_token",
+        "access_token",
+        "access_token_expires",
+    }
+    # Like the app, the first setup uses the token of the sign-in.
+    assert len(lidl.of("POST", "/connect/token")) == 1
+    assert result["result"].state is ConfigEntryState.LOADED
 
     body, headers = lidl.of("POST", "/connect/token")[0][2:]
     assert set(body) == {"grant_type", "code", "redirect_uri", "code_verifier"}

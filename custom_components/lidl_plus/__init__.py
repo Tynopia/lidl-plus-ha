@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.const import CONF_COUNTRY, CONF_LANGUAGE, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
@@ -9,7 +11,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import LidlPlusClient
-from .const import CONF_DEVICE_ID, CONF_REFRESH_TOKEN, DOMAIN
+from .const import CONF_DEVICE_ID, DOMAIN
 from .coordinator import (
     LidlPlusConfigEntry,
     LidlPlusRuntimeData,
@@ -35,19 +37,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: LidlPlusConfigEntry) -> 
     """Set up Lidl Plus from a config entry."""
 
     @callback
-    def save_refresh_token(token: str) -> None:
-        """Save the new token at once: Lidl replaces it on every use."""
-        hass.config_entries.async_update_entry(
-            entry, data={**entry.data, CONF_REFRESH_TOKEN: token}
-        )
+    def save_tokens(tokens: dict[str, Any]) -> None:
+        """Save new tokens at once: Lidl replaces the refresh token on every use."""
+        hass.config_entries.async_update_entry(entry, data={**entry.data, **tokens})
 
     client = LidlPlusClient(
         async_get_clientsession(hass),
         entry.data[CONF_COUNTRY],
         entry.data[CONF_LANGUAGE],
         entry.data[CONF_DEVICE_ID],
-        entry.data[CONF_REFRESH_TOKEN],
-        save_refresh_token,
+        entry.data,
+        save_tokens,
     )
     purchases = PurchasesCoordinator(hass, entry, client)
     await purchases.async_config_entry_first_refresh()

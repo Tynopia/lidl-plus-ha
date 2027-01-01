@@ -472,7 +472,7 @@ async def test_unavailable_and_back(
 async def test_rejected_access_token(
     hass: HomeAssistant, lidl: FakeLidl, loaded: MockConfigEntry
 ) -> None:
-    """A rejected access token is renewed once, then the user has to sign in."""
+    """A rejected access token is renewed once; one service can not end the sign-in."""
     purchases = loaded.runtime_data.purchases
     before = lidl.refresh_token
     lidl.rejected_once = {"/summary"}
@@ -483,8 +483,45 @@ async def test_rejected_access_token(
     lidl.failures = {"/summary": 401}
     await purchases.async_refresh()
     await hass.async_block_till_done()
-    (flow,) = hass.config_entries.flow.async_progress()
-    assert flow["context"]["source"] == "reauth"
+    assert purchases.last_update_success
+    assert purchases.data.points is None
+    assert purchases.data.receipts
+    assert not hass.config_entries.flow.async_progress()
+
+
+@pytest.mark.parametrize(
+    ("status", "body"),
+    [(400, {"error": "invalid_request"}), (401, {}), (400, []), (400, b"<html>")],
+)
+async def test_token_server_problem(
+    hass: HomeAssistant, lidl: FakeLidl, entry: MockConfigEntry, status: int, body: Any
+) -> None:
+    """Only invalid_grant ends the sign-in; other problems are tried again."""
+    lidl.token_error = (status, body)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert not hass.config_entries.flow.async_progress()
+
+    lidl.token_error = None
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    # The saved access token is used again after the next start.
+    tokens = len(lidl.of("POST", "/connect/token"))
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert len(lidl.of("POST", "/connect/token")) == tokens
+
+
+async def test_old_access_token(
+    hass: HomeAssistant, lidl: FakeLidl, entry: MockConfigEntry
+) -> None:
+    """An access token from before a long break is replaced."""
+    hass.config_entries.async_update_entry(
+        entry,
+        data={**entry.data, "access_token": "old", "access_token_expires": 1.0},
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert lidl.of("POST", "/connect/token")
+    assert entry.data["access_token"] != "old"
 
 
 async def test_odd_answers(
@@ -578,7 +615,7 @@ async def test_shopping_list_errors(
     ("failure", "key"),
     [
         (aiohttp.ClientError(), "cannot_connect"),
-        (401, "auth_failed"),
+        (401, "unexpected_answer"),
         (429, "blocked"),
         (500, "unexpected_answer"),
     ],
