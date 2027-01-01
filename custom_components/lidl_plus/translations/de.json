@@ -8,7 +8,7 @@
     "error": {
       "cannot_connect": "Lidl ist nicht erreichbar. Melde dich über den neuen Link erneut an.",
       "invalid_auth": "Lidl hat den Code abgelehnt. Er gilt nur einmal und nur kurz. Melde dich über den neuen Link erneut an.",
-      "invalid_callback": "Das ist nicht die Adresse dieser Anmeldung. Sie muss mit com.lidlplus.app beginnen und code und state enthalten.",
+      "invalid_callback": "Das ist nicht die Adresse dieser Anmeldung. Sie muss mit com.lidlplus.app beginnen und code und state enthalten. Eine Adresse mit connect/authorize/callback ist die falsche.",
       "unknown": "Lidl hat unerwartet geantwortet. Details stehen im Protokoll."
     },
     "step": {
@@ -34,7 +34,7 @@
       },
       "login": {
         "title": "Bei Lidl anmelden",
-        "description": "Verwende Chrome oder Edge am Computer, weil Firefox die benötigte Adresse nicht immer anzeigt. Home Assistant sieht dein Passwort nie.\n\n1. Öffne einen neuen Tab, drücke F12 und wähle **Netzwerk**. Schalte **Protokoll beibehalten** ein (Firefox: **Logs nicht leeren** im Zahnrad-Menü rechts oben im Tab Netzwerk).\n2. Öffne in diesem Tab die [Lidl-Anmeldung]({login_url}) und melde dich an.\n3. Danach scheint nichts zu passieren, weil Lidl die Handy-App öffnen will. Filtere die Netzwerkliste nach `callback` oder suche in der **Konsole** nach der Adresse, die mit `{callback}` beginnt.\n4. Kopiere die ganze Adresse und füge sie gleich hier ein.",
+        "description": "Verwende einen Browser am Computer. Home Assistant sieht dein Passwort nie.\n\n1. Öffne einen neuen Tab, drücke F12 und wähle **Netzwerk** (Firefox: **Netzwerkanalyse**). Schalte **Protokoll beibehalten** ein (Firefox: **Logs nicht leeren** im Zahnrad-Menü rechts oben in der Netzwerkanalyse).\n2. Öffne in diesem Tab die [Lidl-Anmeldung]({login_url}) und melde dich an. Danach scheint nichts zu passieren, weil Lidl die Handy-App öffnen will.\n3. Kopiere die Adresse, die mit `{callback}` beginnt:\n   - **Chrome, Edge:** Filtere die Netzwerkliste nach `callback?code=` und kopiere die URL der Anfrage.\n   - **Firefox:** Filtere nach `callback`, wähle die letzte Anfrage aus und kopiere den Wert von **Location** unter **Antwortkopfzeilen**.\n4. Füge die ganze Adresse gleich hier ein.",
         "data": {
           "callback_url": "Rückgabe-Adresse"
         },

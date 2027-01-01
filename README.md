@@ -54,7 +54,7 @@ Requires Home Assistant 2026.12 or later.
 | **Callback address** | The address Lidl answers with after you sign in, see below |
 
 
-You sign in on Lidl's own website, so Home Assistant never sees your password. Lidl then answers with an address that only the phone app can open (`com.lidlplus.app://callback?…`). You copy that address from the developer tools of your browser; the setup dialog explains each step. Use a computer, because on a phone the app would take the address. Chrome or Edge work best: Firefox does not always show the address.
+You sign in on Lidl's own website, so Home Assistant never sees your password. Lidl then answers with an address that only the phone app can open (`com.lidlplus.app://callback?…`). You copy that address from the developer tools of your browser; the setup dialog explains each step. Use a computer, because on a phone the app would take the address.
 
 When the sign-in expires, Home Assistant asks you to sign in again with the same account.
 
@@ -179,7 +179,7 @@ actions:
 <details>
 <summary>"This is not the address of this sign-in"</summary>
 
-The address must start with `com.lidlplus.app://callback` and contain `code` and `state`. It must also come from the link in the dialog that is open now, not from an earlier one.
+The address must start with `com.lidlplus.app://callback` and contain `code` and `state`. An address with `connect/authorize/callback` is the wrong one. In Firefox, select that request in the Network tab and copy the value of **Location** under **Response Headers**. It must also come from the link in the dialog that is open now, not from an earlier one.
 </details>
 
 <details>

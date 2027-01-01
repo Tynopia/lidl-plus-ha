@@ -90,7 +90,12 @@ async def test_sign_in_errors(hass: HomeAssistant, lidl: FakeLidl) -> None:
     flow = hass.config_entries.flow
     login = result["description_placeholders"]["login_url"]
 
-    for text in ("nonsense", "com.lidlplus.app://callback?code=a&state=other"):
+    for text in (
+        "nonsense",
+        "com.lidlplus.app://callback?code=a&state=other",
+        "https://accounts.lidl.com/connect/authorize/callback?client_id=LidlPlusNative"
+        "Client&redirect_uri=com.lidlplus.app%3A%2F%2Fcallback&state=x",
+    ):
         result = await flow.async_configure(result["flow_id"], {"callback_url": text})
         assert result["errors"] == {"base": "invalid_callback"}
         assert result["description_placeholders"]["login_url"] == login
