@@ -22,9 +22,19 @@
           "country": "Das Land, das in der Lidl-Plus-App eingestellt ist."
         }
       },
+      "language": {
+        "title": "Sprache",
+        "description": "Wähle die Sprache, die Lidl verwenden soll.",
+        "data": {
+          "language": "Sprache"
+        },
+        "data_description": {
+          "language": "Gilt für die Anmeldeseite und für Texte von Lidl, zum Beispiel Coupons und Angebote."
+        }
+      },
       "login": {
         "title": "Bei Lidl anmelden",
-        "description": "Verwende einen Browser am Computer. Home Assistant sieht dein Passwort nie.\n\n1. Öffne einen neuen Tab, drücke F12 und wähle **Netzwerk**. Schalte **Protokoll beibehalten** ein (Firefox: **Logs nicht leeren**).\n2. Öffne in diesem Tab die [Lidl-Anmeldung]({login_url}) und melde dich an.\n3. Danach scheint nichts zu passieren, weil Lidl die Handy-App öffnen will. Filtere die Netzwerkliste nach `callback` oder suche in der **Konsole** nach der Adresse, die mit `{callback}` beginnt.\n4. Kopiere die ganze Adresse und füge sie gleich hier ein.",
+        "description": "Verwende Chrome oder Edge am Computer, weil Firefox die benötigte Adresse nicht immer anzeigt. Home Assistant sieht dein Passwort nie.\n\n1. Öffne einen neuen Tab, drücke F12 und wähle **Netzwerk**. Schalte **Protokoll beibehalten** ein (Firefox: **Logs nicht leeren** im Zahnrad-Menü rechts oben im Tab Netzwerk).\n2. Öffne in diesem Tab die [Lidl-Anmeldung]({login_url}) und melde dich an.\n3. Danach scheint nichts zu passieren, weil Lidl die Handy-App öffnen will. Filtere die Netzwerkliste nach `callback` oder suche in der **Konsole** nach der Adresse, die mit `{callback}` beginnt.\n4. Kopiere die ganze Adresse und füge sie gleich hier ein.",
         "data": {
           "callback_url": "Rückgabe-Adresse"
         },

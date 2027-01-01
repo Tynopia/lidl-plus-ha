@@ -22,9 +22,19 @@
           "country": "The country that is set in the Lidl Plus app."
         }
       },
+      "language": {
+        "title": "Language",
+        "description": "Choose the language Lidl should use.",
+        "data": {
+          "language": "Language"
+        },
+        "data_description": {
+          "language": "Used for the sign-in page and for texts from Lidl, such as coupons and offers."
+        }
+      },
       "login": {
         "title": "Sign in to Lidl",
-        "description": "Use a browser on a computer. Home Assistant never sees your password.\n\n1. Open a new tab, press F12 and choose **Network**. Turn on **Preserve log** (Firefox: **Persist Logs**).\n2. Open the [Lidl sign-in]({login_url}) in that tab and sign in.\n3. The page then seems to do nothing, because Lidl wants to open the phone app. Filter the network list for `callback`, or look in the **Console**, for the address that starts with `{callback}`.\n4. Copy the whole address and paste it below right away.",
+        "description": "Use Chrome or Edge on a computer, because Firefox does not always show the address you need. Home Assistant never sees your password.\n\n1. Open a new tab, press F12 and choose **Network**. Turn on **Preserve log** (Firefox: **Persist Logs** in the gear menu at the top right of the Network tab).\n2. Open the [Lidl sign-in]({login_url}) in that tab and sign in.\n3. The page then seems to do nothing, because Lidl wants to open the phone app. Filter the network list for `callback`, or look in the **Console**, for the address that starts with `{callback}`.\n4. Copy the whole address and paste it below right away.",
         "data": {
           "callback_url": "Callback address"
         },

@@ -41,7 +41,7 @@ Changes you make in Home Assistant are sent at once. If Lidl refuses requests, t
 
 Requires Home Assistant 2026.12 or later.
 
-1. Select the button at the top of this page. Or go to **Settings → Marketplace**, select **Add from link** and enter `https://github.com/Tynopia/lidl-plus-ha`. Then install *Lidl Plus*. As long as the integration is not in the catalog, the Marketplace asks you to connect GitHub first.
+1. Go to **Settings → Marketplace**, search for *Lidl Plus* and install it. The button at the top of this page opens it directly.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration → Lidl Plus**.
 
@@ -50,10 +50,11 @@ Requires Home Assistant 2026.12 or later.
 | Field | Meaning |
 |---|---|
 | **Country** | The country that is set in the Lidl Plus app. To change it later, remove the integration and add it again |
+| **Language** | The language of the sign-in page and of texts from Lidl. Only asked if Lidl offers several in your country |
 | **Callback address** | The address Lidl answers with after you sign in, see below |
 
 
-You sign in on Lidl's own website, so Home Assistant never sees your password. Lidl then answers with an address that only the phone app can open (`com.lidlplus.app://callback?…`). You copy that address from the developer tools of your browser; the setup dialog explains each step. Use a computer, because on a phone the app would take the address.
+You sign in on Lidl's own website, so Home Assistant never sees your password. Lidl then answers with an address that only the phone app can open (`com.lidlplus.app://callback?…`). You copy that address from the developer tools of your browser; the setup dialog explains each step. Use a computer, because on a phone the app would take the address. Chrome or Edge work best: Firefox does not always show the address.
 
 When the sign-in expires, Home Assistant asks you to sign in again with the same account.
 

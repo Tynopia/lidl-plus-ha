@@ -16,6 +16,8 @@ from homeassistant.const import CONF_COUNTRY, CONF_LANGUAGE
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    LanguageSelector,
+    LanguageSelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -76,6 +78,8 @@ class LidlPlusConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._country = user_input[CONF_COUNTRY]
             self._language = language_for(self._country, self.hass.config.language)
+            if len(COUNTRIES[self._country].languages) > 1:
+                return await self.async_step_language()
             return await self.async_step_login()
 
         home = self.hass.config.country
@@ -94,6 +98,30 @@ class LidlPlusConfigFlow(ConfigFlow, domain=DOMAIN):
                             ],
                             mode=SelectSelectorMode.DROPDOWN,
                             sort=True,
+                        )
+                    )
+                }
+            ),
+        )
+
+    async def async_step_language(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the language if Lidl offers several in the country."""
+        if user_input is not None:
+            self._language = user_input[CONF_LANGUAGE]
+            return await self.async_step_login()
+
+        return self.async_show_form(
+            step_id="language",
+            data_schema=probatio.Schema(
+                {
+                    probatio.Required(
+                        CONF_LANGUAGE, default=self._language
+                    ): LanguageSelector(
+                        LanguageSelectorConfig(
+                            languages=list(COUNTRIES[self._country].languages),
+                            native_name=True,
                         )
                     )
                 }

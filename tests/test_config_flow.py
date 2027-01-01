@@ -7,7 +7,7 @@ from typing import Any
 import aiohttp
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from yarl import URL
@@ -22,8 +22,40 @@ async def _open_login(hass: HomeAssistant) -> dict:
     result = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["step_id"] == "user"
     result = await flow.async_configure(result["flow_id"], {"country": "DE"})
+    assert result["step_id"] == "language"
+    result = await flow.async_configure(result["flow_id"], {"language": "de"})
     assert result["step_id"] == "login"
     return result
+
+
+async def test_language(hass: HomeAssistant, lidl: FakeLidl) -> None:
+    """The chosen language is used for the sign-in page and is stored."""
+    flow = hass.config_entries.flow
+    result = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await flow.async_configure(result["flow_id"], {"country": "CH"})
+    assert result["step_id"] == "language"
+    assert result["data_schema"]({}) == {"language": "de"}
+    with pytest.raises(InvalidData):
+        await flow.async_configure(result["flow_id"], {"language": "en"})
+
+    result = await flow.async_configure(result["flow_id"], {"language": "fr"})
+    login = result["description_placeholders"]["login_url"]
+    assert URL(login).query["language"] == "FR-CH"
+    result = await flow.async_configure(
+        result["flow_id"], {"callback_url": callback_url(login)}
+    )
+    await hass.async_block_till_done()
+    assert result["data"]["language"] == "fr"
+
+
+async def test_single_language(hass: HomeAssistant, lidl: FakeLidl) -> None:
+    """The language is not asked if there is only one."""
+    flow = hass.config_entries.flow
+    result = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await flow.async_configure(result["flow_id"], {"country": "PL"})
+    assert result["step_id"] == "login"
+    login = URL(result["description_placeholders"]["login_url"])
+    assert login.query["language"] == "PL-PL"
 
 
 async def test_sign_in(hass: HomeAssistant, lidl: FakeLidl) -> None:
